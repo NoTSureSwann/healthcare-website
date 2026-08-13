@@ -1,29 +1,29 @@
 "use client";
 
 import React from 'react';
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon } from '@ionic/react';
-import { documentTextOutline, arrowBackOutline, shieldCheckmarkOutline } from 'ionicons/icons';
+import { FileText, ChevronLeft, ShieldCheck } from 'lucide-react';
+import Link from 'next/link';
 
 export default function DocumentsPage() {
   return (
-    <IonPage>
-      <IonHeader className="ion-no-border">
-        <IonToolbar className="bg-slate-900 text-white" style={{ '--background': '#0f172a', '--color': '#fff' }}>
-          <IonButton slot="start" fill="clear" color="light" routerLink="/">
-            <IonIcon icon={arrowBackOutline} slot="icon-only" />
-          </IonButton>
-          <IonTitle className="font-bold flex items-center">
-            <IonIcon icon={documentTextOutline} className="mr-2" />
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900">
+      <header className="sticky top-0 z-50 bg-slate-900 text-white shadow-md">
+        <div className="flex items-center px-4 py-3 gap-3">
+          <Link href="/" className="p-1 hover:bg-slate-800 rounded-full transition-colors">
+            <ChevronLeft className="w-6 h-6 text-slate-300" />
+          </Link>
+          <h1 className="font-bold flex items-center text-lg">
+            <FileText className="w-5 h-5 mr-2" />
             Dokumen Legal & Kepatuhan
-          </IonTitle>
-        </IonToolbar>
-      </IonHeader>
+          </h1>
+        </div>
+      </header>
 
-      <IonContent className="bg-slate-50 dark:bg-slate-900">
+      <main className="flex-1 overflow-y-auto">
         <div className="p-6 max-w-4xl mx-auto space-y-12">
           
           <div className="text-center space-y-4">
-            <IonIcon icon={shieldCheckmarkOutline} className="text-6xl text-emerald-500" />
+            <ShieldCheck className="w-16 h-16 text-emerald-500 mx-auto" />
             <h1 className="text-3xl font-bold text-slate-900 dark:text-white">Standar Keamanan Zavora Life</h1>
             <p className="text-slate-600 dark:text-slate-400 max-w-2xl mx-auto">
               Zavora Life mematuhi standar hukum internasional dan nasional untuk memastikan rekam medis dan data pribadi Anda aman.
@@ -35,7 +35,7 @@ export default function DocumentsPage() {
               Peta Struktur Proyek & Dokumen (Dual-Bahasa) / Project & Document Directory Map (Dual-Language)
             </p>
             <a href="/documents/DIRECTORY_MAP.md" target="_blank" className="inline-flex items-center text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline">
-              <IonIcon icon={documentTextOutline} className="mr-1" /> Buka Peta Struktur Proyek / Open Directory Map
+              <FileText className="w-4 h-4 mr-1" /> Buka Peta Struktur Proyek / Open Directory Map
             </a>
           </div>
 
@@ -50,7 +50,7 @@ export default function DocumentsPage() {
                 <li>Pencatatan log audit menyeluruh (SOC L3).</li>
               </ul>
               <a href="/documents/HIPAA_Regulation.pdf" download className="inline-flex items-center text-xs font-bold text-blue-500 dark:text-blue-400 hover:underline">
-                <IonIcon icon={documentTextOutline} className="mr-1" /> Unduh Dokumen HIPAA (PDF)
+                <FileText className="w-4 h-4 mr-1" /> Unduh Dokumen HIPAA (PDF)
               </a>
             </section>
 
@@ -63,7 +63,7 @@ export default function DocumentsPage() {
               <h2 className="text-xl font-bold text-blue-600 dark:text-blue-400 mb-3">3. PERMENKES 2026 (Rekam Medis Elektronik)</h2>
               <p className="text-sm leading-relaxed mb-4">Zavora Life telah menyesuaikan diri dengan pedoman Kementerian Kesehatan Republik Indonesia terkait penyelenggaraan Rekam Medis Elektronik di fasilitas pelayanan kesehatan (merujuk pada draft standar PERMENKES 2026 dan PMK No. 24 Tahun 2022).</p>
               <a href="/documents/PERMENKES_2026_Hospital.pdf" download className="inline-flex items-center text-xs font-bold text-blue-500 dark:text-blue-400 hover:underline">
-                <IonIcon icon={documentTextOutline} className="mr-1" /> Unduh Dokumen PERMENKES 2026 (PDF)
+                <FileText className="w-4 h-4 mr-1" /> Unduh Dokumen PERMENKES 2026 (PDF)
               </a>
             </section>
 
@@ -77,10 +77,10 @@ export default function DocumentsPage() {
               </ul>
               <div className="flex flex-col sm:flex-row gap-3">
                 <a href="/documents/UU_ITE_2016.pdf" download className="inline-flex items-center text-xs font-bold text-blue-500 dark:text-blue-400 hover:underline">
-                  <IonIcon icon={documentTextOutline} className="mr-1" /> Unduh UU ITE (PDF)
+                  <FileText className="w-4 h-4 mr-1" /> Unduh UU ITE (PDF)
                 </a>
                 <a href="/documents/UU_PDP_2022.pdf" download className="inline-flex items-center text-xs font-bold text-blue-500 dark:text-blue-400 hover:underline">
-                  <IonIcon icon={documentTextOutline} className="mr-1" /> Unduh UU PDP (PDF)
+                  <FileText className="w-4 h-4 mr-1" /> Unduh UU PDP (PDF)
                 </a>
               </div>
             </section>
@@ -98,7 +98,7 @@ export default function DocumentsPage() {
           </div>
 
         </div>
-      </IonContent>
-    </IonPage>
+      </main>
+    </div>
   );
 }

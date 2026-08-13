@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IonIcon } from '@ionic/react';
-import { fingerPrintOutline, lockClosedOutline } from 'ionicons/icons';
+import { Fingerprint, Lock } from 'lucide-react';
 
 interface BiometricAuthProps {
   onAuthenticated: () => void;
@@ -38,7 +37,7 @@ export default function BiometricAuth({
         className="bg-white dark:bg-slate-900 w-[90%] max-w-sm rounded-3xl p-8 flex flex-col items-center text-center shadow-2xl border border-slate-200 dark:border-slate-800"
       >
         <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mb-6">
-          <IonIcon icon={lockClosedOutline} className="text-3xl text-blue-600 dark:text-blue-400" />
+          <Lock className="w-8 h-8 text-blue-600 dark:text-blue-400" />
         </div>
         
         <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{title}</h2>
@@ -52,9 +51,8 @@ export default function BiometricAuth({
             ${status === 'success' ? 'bg-emerald-100 dark:bg-emerald-900/20' : ''}
           `}
         >
-          <IonIcon 
-            icon={fingerPrintOutline} 
-            className={`text-5xl transition-colors
+          <Fingerprint 
+            className={`w-12 h-12 transition-colors
               ${status === 'idle' ? 'text-slate-400' : ''}
               ${status === 'scanning' ? 'text-blue-500' : ''}
               ${status === 'success' ? 'text-emerald-500' : ''}

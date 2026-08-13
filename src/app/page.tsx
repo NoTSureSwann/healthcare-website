@@ -1,7 +1,6 @@
 "use client";
 
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonIcon } from '@ionic/react';
-import { calendarOutline, medkitOutline, mapOutline, chatbubblesOutline, analyticsOutline } from 'ionicons/icons';
+import { Calendar, HeartPulse, MapPin, MessageCircle, BarChart } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -56,9 +55,9 @@ export default function Home() {
   };
 
   return (
-    <IonPage>
-      <IonHeader className="ion-no-border">
-        <IonToolbar color="primary" className="p-2">
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900">
+      <header className="sticky top-0 z-50 bg-blue-600 text-white shadow-md">
+        <div className="p-2">
           <div className="flex items-center justify-between pl-4 pr-2 w-full">
             <div className="flex items-center gap-2">
               <Image 
@@ -70,19 +69,19 @@ export default function Home() {
                 priority 
                 fetchPriority="high" 
               />
-              <IonTitle className="font-bold text-2xl tracking-tight p-0 m-0">Zavora Life</IonTitle>
+              <h1 className="font-bold text-2xl tracking-tight p-0 m-0">Zavora Life</h1>
             </div>
             <div className="flex items-center gap-2">
-              <div className="bg-white/10 rounded-full text-white flex items-center">
+              <div className="bg-white/10 rounded-full flex items-center">
                 <ThemeToggle />
               </div>
               <LanguageToggle />
             </div>
           </div>
-        </IonToolbar>
-      </IonHeader>
+        </div>
+      </header>
       
-      <IonContent fullscreen className="bg-slate-50 dark:bg-slate-900">
+      <main className="flex-1 overflow-y-auto">
         <div className="p-4 space-y-6 max-w-lg mx-auto">
           {/* Welcome Banner */}
           <div className="bg-gradient-to-r from-blue-600 to-cyan-500 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
@@ -187,47 +186,47 @@ export default function Home() {
           <h3 className="font-semibold text-lg text-slate-800 dark:text-slate-100 px-1">Layanan Utama</h3>
           <div className="grid grid-cols-2 gap-4">
             <Link href="/booking" className="block">
-              <IonCard className="m-0 shadow-sm hover:shadow-md transition-shadow">
-                <IonCardContent className="flex flex-col items-center p-4 text-center">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition-shadow">
+                <div className="flex flex-col items-center p-4 text-center">
                   <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center mb-3">
-                    <IonIcon icon={calendarOutline} className="text-2xl" />
+                    <Calendar className="w-6 h-6" />
                   </div>
                   <span className="font-medium text-sm text-slate-700 dark:text-slate-200">Reservasi & Jadwal</span>
-                </IonCardContent>
-              </IonCard>
+                </div>
+              </div>
             </Link>
 
             <Link href="/facilities" className="block">
-              <IonCard className="m-0 shadow-sm hover:shadow-md transition-shadow">
-                <IonCardContent className="flex flex-col items-center p-4 text-center">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition-shadow">
+                <div className="flex flex-col items-center p-4 text-center">
                   <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center mb-3">
-                    <IonIcon icon={mapOutline} className="text-2xl" />
+                    <MapPin className="w-6 h-6" />
                   </div>
                   <span className="font-medium text-sm text-slate-700 dark:text-slate-200">Cari Faskes</span>
-                </IonCardContent>
-              </IonCard>
+                </div>
+              </div>
             </Link>
 
             <Link href="/health-log" className="block">
-              <IonCard className="m-0 shadow-sm hover:shadow-md transition-shadow">
-                <IonCardContent className="flex flex-col items-center p-4 text-center">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 hover:shadow-md transition-shadow">
+                <div className="flex flex-col items-center p-4 text-center">
                   <div className="w-12 h-12 bg-rose-100 dark:bg-rose-900/30 text-rose-600 dark:text-rose-400 rounded-full flex items-center justify-center mb-3">
-                    <IonIcon icon={medkitOutline} className="text-2xl" />
+                    <HeartPulse className="w-6 h-6" />
                   </div>
                   <span className="font-medium text-sm text-slate-700 dark:text-slate-200">Health Log & Gejala</span>
-                </IonCardContent>
-              </IonCard>
+                </div>
+              </div>
             </Link>
 
             <div className="block cursor-pointer" onClick={() => document.dispatchEvent(new CustomEvent('open-chatbot'))}>
-              <IonCard className="m-0 shadow-sm hover:shadow-md transition-shadow border border-blue-200 dark:border-blue-800">
-                <IonCardContent className="flex flex-col items-center p-4 text-center">
+              <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-blue-200 dark:border-blue-800 hover:shadow-md transition-shadow">
+                <div className="flex flex-col items-center p-4 text-center">
                   <div className="w-12 h-12 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center mb-3">
-                    <IonIcon icon={chatbubblesOutline} className="text-2xl" />
+                    <MessageCircle className="w-6 h-6" />
                   </div>
                   <span className="font-medium text-sm text-slate-700 dark:text-slate-200">Tanya Perawat AI</span>
-                </IonCardContent>
-              </IonCard>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -257,41 +256,39 @@ export default function Home() {
 
           {/* Admin Dashboard Link for Investors */}
           <Link href="/admin" className="block mt-4">
-            <IonCard className="m-0 shadow-sm border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-900/10">
-              <IonCardContent className="flex items-center gap-4 p-4">
+            <div className="bg-purple-50 dark:bg-purple-900/10 rounded-2xl shadow-sm border border-purple-200 dark:border-purple-800">
+              <div className="flex items-center gap-4 p-4">
                 <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-full flex items-center justify-center shrink-0">
-                  <IonIcon icon={analyticsOutline} className="text-2xl" />
+                  <BarChart className="w-6 h-6" />
                 </div>
                 <div>
                   <h4 className="font-bold text-slate-800 dark:text-slate-100 text-base">B2B Command Center</h4>
                   <p className="text-xs text-slate-500">Live analytics & R&D insights untuk operasional klinik.</p>
                 </div>
-              </IonCardContent>
-            </IonCard>
+              </div>
+            </div>
           </Link>
 
           {/* Recent Activity */}
           <h3 className="font-semibold text-lg text-slate-800 dark:text-slate-100 px-1 mt-6">Aktivitas Terakhir</h3>
-          <IonCard className="m-0 shadow-sm">
-            <IonCardContent>
-              <div className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
-                <div className="w-2 h-2 mt-2 rounded-full bg-emerald-500"></div>
-                <div>
-                  <p className="font-medium text-slate-800 dark:text-slate-200">Konsultasi Selesai</p>
-                  <p className="text-sm text-slate-500">Dr. Andi - Poli Umum, Puskesmas Melati</p>
-                  <p className="text-xs text-slate-400 mt-1">Kemarin, 14:30</p>
-                </div>
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 p-4">
+            <div className="flex items-start gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+              <div className="w-2 h-2 mt-2 rounded-full bg-emerald-500 shrink-0"></div>
+              <div>
+                <p className="font-medium text-slate-800 dark:text-slate-200">Konsultasi Selesai</p>
+                <p className="text-sm text-slate-500">Dr. Andi - Poli Umum, Puskesmas Melati</p>
+                <p className="text-xs text-slate-400 mt-1">Kemarin, 14:30</p>
               </div>
-            </IonCardContent>
-          </IonCard>
+            </div>
+          </div>
         </div>
-      </IonContent>
+      </main>
 
       <PatientAuthModal 
         isOpen={isAuthOpen} 
         onClose={() => setIsAuthOpen(false)} 
         onAuthenticated={handleAuthenticated} 
       />
-    </IonPage>
+    </div>
   );
 }

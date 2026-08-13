@@ -1,8 +1,9 @@
 "use client";
 
-import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardContent, IonBackButton, IonButtons, IonItem, IonLabel, IonInput, IonTextarea, IonButton } from '@ionic/react';
 import { useState } from 'react';
 import BiometricAuth from '@/components/BiometricAuth';
+import { ChevronLeft } from 'lucide-react';
+import Link from 'next/link';
 
 export default function HealthLogPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -41,55 +42,64 @@ export default function HealthLogPage() {
   };
 
   return (
-    <IonPage>
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900">
       {!isAuthenticated && (
         <BiometricAuth onAuthenticated={() => setIsAuthenticated(true)} />
       )}
       
-      <IonHeader className="ion-no-border">
-        <IonToolbar color="primary">
-          <IonButtons slot="start">
-            <IonBackButton defaultHref="/" />
-          </IonButtons>
-          <IonTitle>Catat Health Log</IonTitle>
-        </IonToolbar>
-      </IonHeader>
+      <header className="sticky top-0 z-50 bg-blue-600 text-white shadow-md">
+        <div className="flex items-center px-4 py-3 gap-3">
+          <Link href="/" className="p-1 hover:bg-white/20 rounded-full transition-colors">
+            <ChevronLeft className="w-6 h-6" />
+          </Link>
+          <h1 className="font-bold text-lg">Catat Health Log</h1>
+        </div>
+      </header>
       
-      <IonContent fullscreen className="bg-slate-50 dark:bg-slate-900">
+      <main className="flex-1 overflow-y-auto">
         <div className="p-4 max-w-lg mx-auto space-y-4">
           <div className="bg-blue-50 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200 p-4 rounded-xl text-sm border border-blue-100 dark:border-blue-800">
             Catat gejala Anda secara rutin. AI Zavora akan membantu merangkumnya untuk dokter Anda saat konsultasi berikutnya.
           </div>
 
-          <IonCard className="m-0 shadow-sm">
-            <IonCardContent className="p-0">
-              <IonItem lines="full">
-                <IonLabel position="stacked" className="font-semibold text-slate-700">Tekanan Darah (opsional)</IonLabel>
-                <IonInput placeholder="Contoh: 120/80"></IonInput>
-              </IonItem>
-              
-              <IonItem lines="full">
-                <IonLabel position="stacked" className="font-semibold text-slate-700">Suhu Tubuh (opsional)</IonLabel>
-                <IonInput type="number" placeholder="Contoh: 36.5"></IonInput>
-              </IonItem>
+          <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <div className="p-4 border-b border-slate-100 dark:border-slate-700">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Tekanan Darah (opsional)</label>
+              <input 
+                type="text" 
+                placeholder="Contoh: 120/80" 
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
+              />
+            </div>
+            
+            <div className="p-4 border-b border-slate-100 dark:border-slate-700">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Suhu Tubuh (opsional)</label>
+              <input 
+                type="number" 
+                placeholder="Contoh: 36.5" 
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
+              />
+            </div>
 
-              <IonItem lines="none" className="mb-2">
-                <IonLabel position="stacked" className="font-semibold text-slate-700">Gejala Hari Ini</IonLabel>
-                <IonTextarea 
-                  placeholder="Ceritakan keluhan Anda. (misal: pusing, mual sejak pagi)"
-                  autoGrow
-                  rows={4}
-                  value={symptoms}
-                  onIonChange={(e) => setSymptoms(e.detail.value!)}
-                  className="bg-slate-50 dark:bg-slate-800 mt-2 p-2 rounded border border-slate-200 dark:border-slate-700"
-                ></IonTextarea>
-              </IonItem>
-            </IonCardContent>
-          </IonCard>
+            <div className="p-4">
+              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">Gejala Hari Ini</label>
+              <textarea 
+                placeholder="Ceritakan keluhan Anda. (misal: pusing, mual sejak pagi)"
+                rows={4}
+                value={symptoms}
+                onChange={(e) => setSymptoms(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:border-blue-500 transition-colors resize-none"
+              ></textarea>
+            </div>
+          </div>
 
-          <IonButton expand="block" className="mt-6 font-semibold" onClick={handleSave} disabled={isSaving}>
+          <button 
+            className="w-full bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-bold py-3 px-4 rounded-xl mt-6 transition-colors" 
+            onClick={handleSave} 
+            disabled={isSaving}
+          >
             {isSaving ? 'Menyimpan...' : 'Simpan Health Log'}
-          </IonButton>
+          </button>
 
           {/* Connect to AI Button */}
           <button 
@@ -99,7 +109,7 @@ export default function HealthLogPage() {
             Tanyakan Gejala ke Perawat AI
           </button>
         </div>
-      </IonContent>
-    </IonPage>
+      </main>
+    </div>
   );
 }

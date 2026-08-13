@@ -5,9 +5,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import * as aiReact from '@ai-sdk/react';
 const useChat: any = aiReact.useChat;
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Bot, Loader2, Trash2, Headset, Mic, ThumbsUp, ThumbsDown, Check } from 'lucide-react';
-import { IonFab, IonFabButton, IonIcon } from '@ionic/react';
-import { chatbubbleEllipsesOutline } from 'ionicons/icons';
+import { X, Send, Bot, Loader2, Trash2, Headset, Mic, ThumbsUp, ThumbsDown, Check, MessageCircle } from 'lucide-react';
 
 const DB_NAME = 'zavora-chat-db';
 const STORE_NAME = 'messages-store';
@@ -177,11 +175,13 @@ export default function ChatbotWidget() {
     <>
       <div className="fixed bottom-6 right-6 z-50">
         {!isOpen && (
-          <IonFab>
-            <IonFabButton onClick={() => setIsOpen(true)} color="primary" aria-label="Buka Chatbot Perawat AI Zavo">
-              <IonIcon icon={chatbubbleEllipsesOutline} aria-hidden="true" />
-            </IonFabButton>
-          </IonFab>
+          <button 
+            onClick={() => setIsOpen(true)} 
+            className="w-14 h-14 bg-blue-600 hover:bg-blue-700 text-white rounded-full flex items-center justify-center shadow-lg transition-transform hover:scale-105"
+            aria-label="Buka Chatbot Perawat AI Zavo"
+          >
+            <MessageCircle className="w-7 h-7" aria-hidden="true" />
+          </button>
         )}
       </div>
 

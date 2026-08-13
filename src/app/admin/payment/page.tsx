@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonCard, IonCardContent, IonButton, IonIcon, IonToggle, IonBadge } from '@ionic/react';
-import { qrCodeOutline, locationOutline, checkmarkCircleOutline, closeCircleOutline } from 'ionicons/icons';
+import { QrCode, MapPin, CheckCircle, XCircle } from 'lucide-react';
 import { Html5QrcodeScanner } from 'html5-qrcode';
 
 interface LocationData {
@@ -98,40 +97,45 @@ export default function AdminPaymentPage() {
   };
 
   return (
-    <IonPage>
-      <IonHeader className="ion-no-border">
-        <IonToolbar className="bg-slate-900 text-white" style={{ '--background': '#0f172a', '--color': '#fff' }}>
-          <IonTitle className="font-bold flex items-center">
-            <IonIcon icon={qrCodeOutline} className="mr-2" />
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900">
+      <header className="sticky top-0 z-50 bg-slate-900 text-white shadow-md">
+        <div className="flex items-center px-4 py-3">
+          <h1 className="font-bold flex items-center text-lg">
+            <QrCode className="w-5 h-5 mr-2" />
             Admin Loket - Validasi Pembayaran
-          </IonTitle>
-        </IonToolbar>
-      </IonHeader>
+          </h1>
+        </div>
+      </header>
 
-      <IonContent className="bg-slate-50 dark:bg-slate-900">
-        <div className="p-4 max-w-lg mx-auto space-y-6">
+      <main className="flex-1 overflow-y-auto">
+        <div className="p-4 max-w-lg mx-auto space-y-6 mt-4">
           
-          <IonCard className="m-0 border border-slate-200 dark:border-slate-700">
-            <IonCardContent className="space-y-4">
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-6 shadow-sm border border-slate-200 dark:border-slate-800">
+            <div className="space-y-4">
               <h2 className="text-lg font-bold text-slate-800 dark:text-white">Scan QR Tagihan Pasien</h2>
               
               {!isScanning && !scanResult && (
                 <div className="h-48 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-xl flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800/50">
-                  <IonIcon icon={qrCodeOutline} className="text-4xl text-slate-400 mb-2" />
+                  <QrCode className="w-10 h-10 text-slate-400 mb-2" />
                   <p className="text-slate-500 text-sm mb-4">Arahkan kamera ke QR Code Tagihan</p>
-                  <IonButton onClick={startScanner}>Buka Kamera & Scan</IonButton>
+                  <button 
+                    onClick={startScanner}
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded-xl transition-colors"
+                  >
+                    Buka Kamera & Scan
+                  </button>
                 </div>
               )}
 
               {isScanning && (
-                <div id="reader" className="w-full rounded-xl overflow-hidden"></div>
+                <div id="reader" className="w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800"></div>
               )}
 
               {scanResult && (
                 <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-xl p-4">
                   <div className="flex justify-between items-center mb-4">
                     <h3 className="font-bold text-blue-800 dark:text-blue-400">Hasil Scan</h3>
-                    <IonBadge color="success">Berhasil</IonBadge>
+                    <span className="bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded">Berhasil</span>
                   </div>
                   
                   <div className="space-y-2 text-sm text-slate-700 dark:text-slate-300">
@@ -149,9 +153,17 @@ export default function AdminPaymentPage() {
                     <div className="flex justify-between items-center mb-2">
                       <span className="font-bold text-slate-800 dark:text-white">Mata Uang</span>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs">IDR</span>
-                        <IonToggle checked={isUsd} onIonChange={e => setIsUsd(e.detail.checked)} />
-                        <span className="text-xs">USD</span>
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">IDR</span>
+                        <label className="relative inline-flex items-center cursor-pointer">
+                          <input 
+                            type="checkbox" 
+                            className="sr-only peer" 
+                            checked={isUsd}
+                            onChange={(e) => setIsUsd(e.target.checked)}
+                          />
+                          <div className="w-9 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-blue-600"></div>
+                        </label>
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">USD</span>
                       </div>
                     </div>
 
@@ -170,39 +182,46 @@ export default function AdminPaymentPage() {
                   </div>
 
                   <div className="mt-6 space-y-3">
-                    <div className="flex items-center gap-2 text-xs bg-white dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-700">
-                      <IonIcon icon={locationOutline} className="text-lg text-emerald-500" />
+                    <div className="flex items-center gap-3 bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                      <MapPin className="w-5 h-5 text-emerald-500 shrink-0" />
                       <div>
-                        <div className="font-bold">Geo-Location Verifier (Anti-Fraud)</div>
-                        <div className="text-slate-500">
+                        <div className="font-bold text-xs text-slate-800 dark:text-white">Geo-Location Verifier (Anti-Fraud)</div>
+                        <div className="text-[10px] text-slate-500">
                           {location.latitude ? `${location.latitude.toFixed(6)}, ${location.longitude?.toFixed(6)}` : 'Mengambil lokasi...'}
                         </div>
                       </div>
                     </div>
 
                     {paymentStatus === 'PENDING' ? (
-                      <IonButton expand="block" onClick={handleValidate} disabled={!location.latitude}>
-                        <IonIcon icon={checkmarkCircleOutline} slot="start" />
+                      <button 
+                        onClick={handleValidate} 
+                        disabled={!location.latitude}
+                        className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition-colors disabled:opacity-50"
+                      >
+                        <CheckCircle className="w-5 h-5" />
                         Validasi & Terima Pembayaran
-                      </IonButton>
+                      </button>
                     ) : (
                       <div className="bg-emerald-500 text-white p-3 rounded-xl text-center font-bold flex items-center justify-center gap-2">
-                        <IonIcon icon={checkmarkCircleOutline} className="text-xl" />
+                        <CheckCircle className="w-5 h-5" />
                         Pembayaran Divalidasi
                       </div>
                     )}
                     
-                    <IonButton expand="block" fill="clear" color="medium" onClick={() => setScanResult(null)}>
+                    <button 
+                      onClick={() => setScanResult(null)}
+                      className="w-full text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 font-medium py-2 transition-colors"
+                    >
                       Scan Ulang
-                    </IonButton>
+                    </button>
                   </div>
                 </div>
               )}
-            </IonCardContent>
-          </IonCard>
+            </div>
+          </div>
 
         </div>
-      </IonContent>
-    </IonPage>
+      </main>
+    </div>
   );
 }

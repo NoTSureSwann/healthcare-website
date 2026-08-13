@@ -2,8 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { IonIcon, IonInput, IonItem, IonButton } from '@ionic/react';
-import { closeOutline, personAddOutline, logInOutline } from 'ionicons/icons';
+import { X, UserPlus, LogIn } from 'lucide-react';
 
 interface PatientAuthModalProps {
   isOpen: boolean;
@@ -97,26 +96,29 @@ export default function PatientAuthModal({ isOpen, onClose, onAuthenticated }: P
               <h2 className="font-bold text-lg text-slate-800 dark:text-white">
                 {mode === 'login' ? 'Masuk Pasien' : 'Daftar Pasien Baru'}
               </h2>
-              <button onClick={onClose} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-800 dark:hover:text-white">
-                <IonIcon icon={closeOutline} className="text-xl block" />
+              <button onClick={onClose} className="p-2 bg-slate-100 dark:bg-slate-800 rounded-full text-slate-500 hover:text-slate-800 dark:hover:text-white transition-colors">
+                <X className="w-5 h-5" />
               </button>
             </div>
 
             <div className="p-6 overflow-y-auto max-h-[80vh] hide-scrollbar">
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === 'register' && (
-                  <IonItem lines="none" className="rounded-xl border border-slate-200 dark:border-slate-700">
-                    <IonInput label="Nama Lengkap" labelPlacement="floating" type="text" required />
-                  </IonItem>
+                  <div className="flex flex-col">
+                    <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Nama Lengkap</label>
+                    <input type="text" required className="w-full bg-slate-100 dark:bg-slate-800 dark:text-white text-sm rounded-xl py-3 px-4 border border-slate-200 dark:border-slate-700 outline-none" placeholder="Masukkan nama lengkap" />
+                  </div>
                 )}
                 
-                <IonItem lines="none" className="rounded-xl border border-slate-200 dark:border-slate-700">
-                  <IonInput label="NIK / No KTP" labelPlacement="floating" type="number" required />
-                </IonItem>
+                <div className="flex flex-col">
+                  <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">NIK / No KTP</label>
+                  <input type="number" required className="w-full bg-slate-100 dark:bg-slate-800 dark:text-white text-sm rounded-xl py-3 px-4 border border-slate-200 dark:border-slate-700 outline-none" placeholder="Masukkan NIK" />
+                </div>
 
-                <IonItem lines="none" className="rounded-xl border border-slate-200 dark:border-slate-700">
-                  <IonInput label="Nomor WhatsApp" labelPlacement="floating" type="tel" required />
-                </IonItem>
+                <div className="flex flex-col">
+                  <label className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Nomor WhatsApp</label>
+                  <input type="tel" required className="w-full bg-slate-100 dark:bg-slate-800 dark:text-white text-sm rounded-xl py-3 px-4 border border-slate-200 dark:border-slate-700 outline-none" placeholder="Contoh: 08123456789" />
+                </div>
 
                 {/* Dropdown Tipe ID Kesehatan */}
                 <div className="space-y-1">
@@ -170,10 +172,14 @@ export default function PatientAuthModal({ isOpen, onClose, onAuthenticated }: P
                   )}
                 </div>
 
-                <IonButton type="submit" expand="block" className="mt-6" disabled={isLoading || (!!idValue && !isVerified)}>
-                  <IonIcon icon={mode === 'login' ? logInOutline : personAddOutline} slot="start" />
+                <button 
+                  type="submit" 
+                  disabled={isLoading || (!!idValue && !isVerified)}
+                  className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl mt-6 disabled:opacity-50 transition-colors"
+                >
+                  {mode === 'login' ? <LogIn className="w-5 h-5" /> : <UserPlus className="w-5 h-5" />}
                   {isLoading ? 'Memproses...' : mode === 'login' ? 'Masuk' : 'Daftar Sekarang'}
-                </IonButton>
+                </button>
               </form>
 
               <div className="mt-6 text-center">

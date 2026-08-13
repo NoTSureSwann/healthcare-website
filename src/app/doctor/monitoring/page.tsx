@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from 'react';
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonCard, IonCardContent, IonButton, IonIcon, IonSelect, IonSelectOption, IonBadge } from '@ionic/react';
-import { pulseOutline, addCircleOutline, logOutOutline, medkitOutline } from 'ionicons/icons';
+import { Activity, PlusCircle, LogOut, BriefcaseMedical } from 'lucide-react';
+import Link from 'next/link';
 
 // Mock Data
 const MOCK_PATIENTS = [
@@ -22,9 +22,9 @@ export default function DoctorMonitoringPage() {
   
   const getBadgeColor = (triage: string) => {
     switch (triage) {
-      case 'CRITICAL': return 'danger';
-      case 'HIGH': return 'warning';
-      default: return 'primary';
+      case 'CRITICAL': return 'bg-red-500 text-white';
+      case 'HIGH': return 'bg-yellow-500 text-white';
+      default: return 'bg-blue-500 text-white';
     }
   };
 
@@ -39,43 +39,41 @@ export default function DoctorMonitoringPage() {
   };
 
   return (
-    <IonPage>
-      <IonHeader className="ion-no-border">
-        <IonToolbar className="bg-slate-900 text-white" style={{ '--background': '#0f172a', '--color': '#fff' }}>
-          <IonTitle className="font-bold flex items-center">
-            <IonIcon icon={pulseOutline} className="mr-2" />
-            Dokter Spesialis - Antrean Pasien
-          </IonTitle>
-          <IonButton slot="end" fill="clear" color="light" routerLink="/login">
-            <IonIcon icon={logOutOutline} slot="icon-only" />
-          </IonButton>
-        </IonToolbar>
-      </IonHeader>
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-900">
+      <header className="sticky top-0 z-50 bg-slate-900 text-white shadow-md">
+        <div className="flex items-center justify-between px-4 py-3">
+          <h1 className="font-bold flex items-center text-lg">
+            <Activity className="w-5 h-5 mr-2" />
+            Dokter Spesialis - Antrean
+          </h1>
+          <Link href="/login" className="p-2 hover:bg-slate-800 rounded-full transition-colors">
+            <LogOut className="w-5 h-5 text-slate-300" />
+          </Link>
+        </div>
+      </header>
 
-      <IonContent className="bg-slate-50 dark:bg-slate-900">
-        <div className="p-4 max-w-4xl mx-auto space-y-6">
+      <main className="flex-1 overflow-y-auto">
+        <div className="p-4 max-w-4xl mx-auto space-y-6 mt-4">
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Patient List */}
             <div className="space-y-4">
               <h2 className="text-lg font-bold text-slate-800 dark:text-white">Daftar Tunggu</h2>
               {MOCK_PATIENTS.map(patient => (
-                <IonCard 
+                <div 
                   key={patient.id} 
-                  className={`m-0 cursor-pointer border ${activePatient === patient.id ? 'border-blue-500 shadow-md ring-2 ring-blue-500/20' : 'border-slate-200 dark:border-slate-700'}`}
+                  className={`cursor-pointer rounded-2xl p-4 border transition-colors ${activePatient === patient.id ? 'border-blue-500 bg-white dark:bg-slate-800 shadow-md ring-2 ring-blue-500/20' : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:shadow-sm'}`}
                   onClick={() => setActivePatient(patient.id)}
                 >
-                  <IonCardContent>
-                    <div className="flex justify-between items-start mb-2">
-                      <div className="font-bold text-slate-800 dark:text-white text-lg">{patient.name} <span className="text-sm font-normal text-slate-500">({patient.age} thn)</span></div>
-                      <IonBadge color={getBadgeColor(patient.triage)}>{patient.triage}</IonBadge>
-                    </div>
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mt-2 bg-slate-100 dark:bg-slate-800 p-2 rounded-lg">
-                      <strong className="block text-xs mb-1">Gejala Awal (AI Triage):</strong>
-                      {patient.symptoms}
-                    </p>
-                  </IonCardContent>
-                </IonCard>
+                  <div className="flex justify-between items-start mb-2">
+                    <div className="font-bold text-slate-800 dark:text-white text-lg">{patient.name} <span className="text-sm font-normal text-slate-500">({patient.age} thn)</span></div>
+                    <span className={`text-[10px] font-bold px-2 py-1 rounded ${getBadgeColor(patient.triage)}`}>{patient.triage}</span>
+                  </div>
+                  <div className="text-sm text-slate-600 dark:text-slate-400 mt-2 bg-slate-100 dark:bg-slate-900/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700">
+                    <strong className="block text-xs mb-1 text-slate-800 dark:text-slate-200">Gejala Awal (AI Triage):</strong>
+                    {patient.symptoms}
+                  </div>
+                </div>
               ))}
             </div>
 
@@ -83,29 +81,29 @@ export default function DoctorMonitoringPage() {
             <div className="space-y-4">
               <h2 className="text-lg font-bold text-slate-800 dark:text-white">Panel Diagnostik</h2>
               {activePatient ? (
-                <IonCard className="m-0 border border-slate-200 dark:border-slate-700">
-                  <IonCardContent className="space-y-6">
+                <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 border border-slate-200 dark:border-slate-700 shadow-sm">
+                  <div className="space-y-6">
                     <div>
                       <h3 className="font-bold text-slate-800 dark:text-white mb-2">Pilih Diagnosa</h3>
-                      <IonSelect 
+                      <select 
                         value={selectedDisease} 
-                        placeholder="Pilih Penyakit" 
-                        onIonChange={e => setSelectedDisease(e.detail.value)}
-                        className="bg-slate-100 dark:bg-slate-800 rounded-lg"
+                        onChange={e => setSelectedDisease(e.target.value)}
+                        className="w-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white rounded-xl p-3 outline-none"
                       >
+                        <option value="" disabled>Pilih Penyakit</option>
                         {DISEASE_DB.map(d => (
-                          <IonSelectOption key={d.disease} value={d.disease}>{d.disease}</IonSelectOption>
+                          <option key={d.disease} value={d.disease}>{d.disease}</option>
                         ))}
-                      </IonSelect>
+                      </select>
                     </div>
 
                     {selectedDisease && (
                       <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 p-4 rounded-xl space-y-2">
                         <h4 className="font-bold text-emerald-800 dark:text-emerald-400 flex items-center">
-                          <IonIcon icon={medkitOutline} className="mr-2" /> Paket Pengobatan & Jasa
+                          <BriefcaseMedical className="w-5 h-5 mr-2" /> Paket Pengobatan & Jasa
                         </h4>
                         {DISEASE_DB.find(d => d.disease === selectedDisease) && (
-                          <div className="text-sm space-y-1 text-slate-700 dark:text-slate-300">
+                          <div className="text-sm space-y-2 text-slate-700 dark:text-slate-300 mt-4">
                             <div className="flex justify-between">
                               <span>Obat: {DISEASE_DB.find(d => d.disease === selectedDisease)?.medication}</span>
                               <span className="font-bold">Rp {DISEASE_DB.find(d => d.disease === selectedDisease)?.medPriceIDR.toLocaleString()}</span>
@@ -129,19 +127,18 @@ export default function DoctorMonitoringPage() {
                       </div>
                     )}
 
-                    <IonButton 
-                      expand="block" 
+                    <button 
                       onClick={handleDiagnose}
                       disabled={!selectedDisease}
-                      className="mt-4"
+                      className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 dark:disabled:bg-slate-700 disabled:text-slate-500 text-white font-bold py-3 px-4 rounded-xl mt-4 transition-colors"
                     >
-                      <IonIcon icon={addCircleOutline} slot="start" />
+                      <PlusCircle className="w-5 h-5" />
                       Terbitkan Resep & Tagihan
-                    </IonButton>
-                  </IonCardContent>
-                </IonCard>
+                    </button>
+                  </div>
+                </div>
               ) : (
-                <div className="h-64 flex items-center justify-center border-2 border-dashed border-slate-200 dark:border-slate-700 rounded-2xl text-slate-400 text-sm">
+                <div className="h-64 flex items-center justify-center border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-slate-400 text-sm bg-slate-50 dark:bg-slate-800/50">
                   Pilih pasien dari antrean untuk memulai diagnosa.
                 </div>
               )}
@@ -149,7 +146,7 @@ export default function DoctorMonitoringPage() {
           </div>
           
         </div>
-      </IonContent>
-    </IonPage>
+      </main>
+    </div>
   );
 }
