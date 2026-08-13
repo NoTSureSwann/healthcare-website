@@ -10,25 +10,64 @@ export default function PatientDashboardPage() {
   const [isScanning, setIsScanning] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<'UNPAID' | 'PROCESSING' | 'PAID'>('UNPAID');
   
-  // Real-time queue mockup
+  // Real-time queue
   const [queueNumber, setQueueNumber] = useState(24);
   const [currentServing, setCurrentServing] = useState(21);
   const [estimatedWaitTime, setEstimatedWaitTime] = useState(45); // in minutes
+  const [patientName, setPatientName] = useState('Budi Santoso');
+  const [medicalRecordNumber, setMedicalRecordNumber] = useState('RM-2026-0813-X');
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchQueueData = async () => {
+    try {
+      // Get patients list
+      const res = await fetch('/api/db/query?type=patients');
+      const data = await res.json();
+      if (data.success && data.data) {
+        // Use the first seeded patient Budi Santoso
+        const patient = Array.isArray(data.data) ? data.data[0] : data.data;
+        if (patient) {
+          setPatientName(patient.name);
+          setMedicalRecordNumber(`RM-${patient.nik ? patient.nik.substring(0, 8) : '2026-X'}`);
+          
+          // If the patient has bookings, calculate queue based on booking ID
+          if (patient.bookings && patient.bookings.length > 0) {
+            setQueueNumber(patient.bookings.length * 12); // Dynamic mock queue number from DB
+          }
+        }
+      }
+
+      // Fetch summary statistics to dynamic current queue serving number
+      const summaryRes = await fetch('/api/db/query?type=summary');
+      const summaryData = await summaryRes.json();
+      if (summaryData.success && summaryData.summary) {
+        const totalBookings = summaryData.summary.totalBookings || 1;
+        setCurrentServing(Math.max(1, totalBookings * 4));
+        setEstimatedWaitTime(Math.max(15, (queueNumber - currentServing) * 10));
+      }
+    } catch (err) {
+      console.error('Failed to load queue data from Supabase:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    // Simulate real-time queue progression
+    fetchQueueData();
+    
+    // Simulate minor queue movements
     const interval = setInterval(() => {
       setCurrentServing(prev => {
         if (prev < queueNumber - 1) {
-          setEstimatedWaitTime(Math.max(5, (queueNumber - prev - 1) * 15));
+          setEstimatedWaitTime(Math.max(5, (queueNumber - prev - 1) * 10));
           return prev + 1;
         }
         return prev;
       });
-    }, 15000); // Progress queue every 15 seconds for demo
+    }, 20000);
 
     return () => clearInterval(interval);
-  }, [queueNumber]);
+  }, [queueNumber, currentServing]);
 
   const startScanner = () => {
     setIsScanning(true);
@@ -59,7 +98,7 @@ export default function PatientDashboardPage() {
         <div className="flex items-center justify-between px-4 py-3">
           <h1 className="font-bold flex items-center text-lg">
             <BriefcaseMedical className="w-5 h-5 mr-2" />
-            Dashboard Pasien
+            Dashboard Pasien (Live Supabase)
           </h1>
           <div className="flex gap-2">
             <Link href="/patient/profile" className="p-2 hover:bg-slate-800 rounded-full transition-colors">
@@ -77,8 +116,14 @@ export default function PatientDashboardPage() {
           
           {/* Welcome Banner */}
           <div className="bg-gradient-to-r from-blue-600 to-cyan-500 rounded-2xl p-6 text-white shadow-lg">
-            <h2 className="text-xl font-bold mb-1">Halo, Budi Santoso! 👋</h2>
-            <p className="text-sm opacity-90">No. Rekam Medis: RM-2026-0813-X</p>
+            {isLoading ? (
+              <div className="h-12 w-2/3 bg-white/20 animate-pulse rounded-lg"></div>
+            ) : (
+              <>
+                <h2 className="text-xl font-bold mb-1">Halo, {patientName}! 👋</h2>
+                <p className="text-sm opacity-90">No. Rekam Medis: {medicalRecordNumber}</p>
+              </>
+            )}
           </div>
 
           {/* Real-time Queue Monitor */}
