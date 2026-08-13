@@ -21,7 +21,13 @@ export const viewport: Viewport = {
 };
 
 const getBaseUrl = () => {
-  const url = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  let url = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  
+  // Fallback if user accidentally sets the env var to boolean string "true" or "false"
+  if (url === 'true' || url === 'false' || url.trim() === '') {
+    url = 'http://localhost:3000';
+  }
+
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return url;
   }
