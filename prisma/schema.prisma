@@ -3,19 +3,67 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  DOKTER
+  PASIEN
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  role      Role     @default(PASIEN)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  adminProfile   Admin?
+  doctorProfile  Doctor?
+  patientProfile Patient?
+}
+
+model Admin {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  employeeId String   @unique
+  name       String
+  roleTitle  String   @default("Admin Loket")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Doctor {
+  id          String   @id @default(uuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  strNumber   String   @unique
+  name        String
+  specialty   String
+  faskesName  String   @default("Klinik Pratama Zavora")
+  phone       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Patient {
-  id        String   @id @default(uuid())
-  name      String
-  nik       String   @unique
-  phone     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  bookings  Booking[]
-  healthLogs HealthLog[]
+  id          String      @id @default(uuid())
+  userId      String?     @unique
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String
+  nik         String      @unique
+  phone       String?
+  bpjsNumber  String?     @unique
+  satusehatId String?     @unique
+  usNpi       String?     @unique
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  bookings    Booking[]
+  healthLogs  HealthLog[]
 }
 
 model Booking {
@@ -50,66 +98,66 @@ model Article {
 }
 
 model Medication {
-  id          String   @id @default(uuid())
-  name        String
-  disease     String
-  priceIDR    Float
-  priceUSD    Float
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  name      String
+  disease   String
+  priceIDR  Float
+  priceUSD  Float
+  createdAt DateTime @default(now())
 }
 
 model ConsultationFee {
-  id          String   @id @default(uuid())
-  specialty   String
-  priceIDR    Float
-  priceUSD    Float
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  specialty String
+  priceIDR  Float
+  priceUSD  Float
+  createdAt DateTime @default(now())
 }
 
 model Payment {
-  id            String   @id @default(uuid())
-  bookingId     String   // Relation to Booking, omitting full foreign key for simplicity
-  currency      String   @default("IDR") // IDR or USD
-  subtotal      Float
-  taxAmount     Float    // 11% PPN IDR or custom USD tax
-  total         Float
-  status        String   @default("PENDING") // PENDING, VALIDATED, FAILED
-  geoLat        Float?   // Admin geolocation latitude
-  geoLng        Float?   // Admin geolocation longitude
-  validatedBy   String?  // Admin ID
-  validatedAt   DateTime?
-  createdAt     DateTime @default(now())
+  id          String    @id @default(uuid())
+  bookingId   String
+  currency    String    @default("IDR")
+  subtotal    Float
+  taxAmount   Float
+  total       Float
+  status      String    @default("PENDING") // PENDING, VALIDATED, FAILED
+  geoLat      Float?
+  geoLng      Float?
+  validatedBy String?
+  validatedAt DateTime?
+  createdAt   DateTime  @default(now())
 }
 
 model ActivityLog {
-  id          String   @id @default(uuid())
-  userId      String?
-  action      String   // e.g., "CHAT_PROMPT", "DIAGNOSIS_SET"
-  details     String?  // JSON string or long text
-  specialty   String?  // For CSV filtering by doctor specialty
-  createdAt   DateTime @default(now())
+  id        String   @id @default(uuid())
+  userId    String?
+  action    String
+  details   String?
+  specialty String?
+  createdAt DateTime @default(now())
 }
 
 model SecurityIncident {
-  id              String   @id @default(uuid())
-  title           String
-  severity        String   // LOW, MEDIUM, HIGH, CRITICAL
-  status          String   @default("OPEN") // OPEN, CONTAINED, ISOLATED, CLOSED
-  rootCause       String?
-  lessonLearned   String?
-  remediation     String?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-  auditLogs       AuditLog[]
+  id            String     @id @default(uuid())
+  title         String
+  severity      String
+  status        String     @default("OPEN")
+  rootCause     String?
+  lessonLearned String?
+  remediation   String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  auditLogs     AuditLog[]
 }
 
 model AuditLog {
-  id          String   @id @default(uuid())
-  incidentId  String?
-  incident    SecurityIncident? @relation(fields: [incidentId], references: [id])
-  ipAddress   String?
-  userAgent   String?
-  payload     String?
-  action      String
-  timestamp   DateTime @default(now())
+  id         String            @id @default(uuid())
+  incidentId String?
+  incident   SecurityIncident? @relation(fields: [incidentId], references: [id])
+  ipAddress  String?
+  userAgent  String?
+  payload    String?
+  action     String
+  timestamp  DateTime          @default(now())
 }

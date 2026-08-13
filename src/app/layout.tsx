@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Outfit } from "next/font/google";
 import "./globals.css";
-import ChatbotWidget from "@/components/chatbot/ChatbotWidget";
+import dynamic from "next/dynamic";
+
 import ClientWrapper from "@/components/ClientWrapper";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
 
@@ -19,7 +20,16 @@ export const viewport: Viewport = {
   userScalable: false,
 };
 
+const getBaseUrl = () => {
+  const url = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  return `https://${url}`;
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(getBaseUrl()),
   title: "Zavora Life — Healthcare AI Platform",
   description: "Platform Layanan Kesehatan Terpadu Berbasis AI, RAG, dan Interoperabilitas SATUSEHAT/FHIR",
   keywords: ["Healthcare", "EMR", "SATUSEHAT", "FHIR", "AI Medical Chatbot", "RAG", "Klinik PWA"],
@@ -53,8 +63,22 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="dark">
+    <html lang="id" className="dark" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              try {
+                let theme = localStorage.getItem('theme');
+                if (!theme) {
+                  theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                }
+                document.documentElement.className = theme;
+                document.documentElement.style.colorScheme = theme;
+              } catch (e) {}
+            `,
+          }}
+        />
         <link rel="apple-touch-icon" href="/icon-192x192.png" />
       </head>
       <body className={`${outfit.variable} antialiased bg-[#090d16] text-slate-100`}>
@@ -63,7 +87,6 @@ export default function RootLayout({
         </ClientWrapper>
         
         <PwaInstallPrompt />
-        <ChatbotWidget />
 
         {/* Service Worker Registration */}
         <script
