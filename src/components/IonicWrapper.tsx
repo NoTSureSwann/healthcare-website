@@ -1,6 +1,7 @@
 "use client";
 
 import { setupIonicReact, IonApp } from '@ionic/react';
+import { useState, useEffect } from 'react';
 import '@ionic/react/css/core.css';
 
 /* Basic CSS for apps built with Ionic */
@@ -23,6 +24,16 @@ if (typeof window !== 'undefined') {
 }
 
 export default function IonicWrapper({ children }: { children: React.ReactNode }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return null; // Prevent SSR completely for Ionic components
+  }
+
   // Wrap the entire app in IonApp to provide context for Ionic components
   return <IonApp>{children}</IonApp>;
 }
