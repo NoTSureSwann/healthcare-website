@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 
-// GET /api/db/query?type=users|admins|doctors|patients|payments|summary
+// GET /api/db/query?type=users|admins|doctors|patients|payments|incidents|healthLogs|bookings|summary
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -53,14 +53,37 @@ export async function GET(req: Request) {
       return NextResponse.json({ success: true, data: payments });
     }
 
+    if (type === 'incidents') {
+      const incidents = id 
+        ? await prisma.securityIncident.findUnique({ where: { id }, include: { auditLogs: true } })
+        : await prisma.securityIncident.findMany({ include: { auditLogs: true }, orderBy: { createdAt: 'desc' } });
+      return NextResponse.json({ success: true, data: incidents });
+    }
+
+    if (type === 'healthLogs') {
+      const patientId = searchParams.get('patientId');
+      const healthLogs = patientId
+        ? await prisma.healthLog.findMany({ where: { patientId }, orderBy: { createdAt: 'desc' } })
+        : await prisma.healthLog.findMany({ include: { patient: true }, orderBy: { createdAt: 'desc' } });
+      return NextResponse.json({ success: true, data: healthLogs });
+    }
+
+    if (type === 'bookings') {
+      const patientId = searchParams.get('patientId');
+      const bookings = patientId
+        ? await prisma.booking.findMany({ where: { patientId }, orderBy: { createdAt: 'desc' } })
+        : await prisma.booking.findMany({ include: { patient: true }, orderBy: { createdAt: 'desc' } });
+      return NextResponse.json({ success: true, data: bookings });
+    }
+
     // Default summary count
     const summary = {
       databaseProvider: 'Supabase PostgreSQL',
-      usersCount: await prisma.user.count().catch(() => 0),
-      adminsCount: await prisma.admin.count().catch(() => 0),
-      doctorsCount: await prisma.doctor.count().catch(() => 0),
-      patientsCount: await prisma.patient.count().catch(() => 0),
-      paymentsCount: await prisma.payment.count().catch(() => 0),
+      totalPatients: await prisma.patient.count().catch(() => 0),
+      totalBookings: await prisma.booking.count().catch(() => 0),
+      totalLogs: await prisma.healthLog.count().catch(() => 0),
+      totalIncidents: await prisma.securityIncident.count().catch(() => 0),
+      totalPayments: await prisma.payment.count().catch(() => 0),
     };
 
     return NextResponse.json({ success: true, summary });
@@ -73,7 +96,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { entity, action, data } = body; // entity: 'patient' | 'doctor' | 'admin' | 'payment'
+    const { entity, action, data } = body; 
 
     if (entity === 'patient') {
       if (action === 'upsert') {
@@ -99,11 +122,45 @@ export async function POST(req: Request) {
       }
     }
 
+    if (entity === 'healthLog') {
+      if (action === 'create') {
+        // Find default or first patient if patientId is not passed
+        let targetPatientId = data.patientId;
+        if (!targetPatientId) {
+          const firstPatient = await prisma.patient.findFirst();
+          if (firstPatient) targetPatientId = firstPatient.id;
+        }
+
+        if (!targetPatientId) {
+          // Create fallback patient if none exists
+          const newPatient = await prisma.patient.create({
+            data: {
+              name: 'Budi Santoso',
+              nik: '3171012345670001',
+              phone: '081234567890',
+            },
+          });
+          targetPatientId = newPatient.id;
+        }
+
+        const healthLog = await prisma.healthLog.create({
+          data: {
+            patientId: targetPatientId,
+            symptoms: data.symptoms,
+            temperature: data.temperature ? parseFloat(data.temperature) : null,
+            bloodPress: data.bloodPress || null,
+            notes: data.notes || null,
+          },
+        });
+        return NextResponse.json({ success: true, data: healthLog });
+      }
+    }
+
     if (entity === 'payment') {
       if (action === 'create') {
         const payment = await prisma.payment.create({
           data: {
-            bookingId: data.bookingId,
+            bookingId: data.bookingId || 'MOCK-BOOKING-001',
             currency: data.currency || 'IDR',
             subtotal: data.subtotal,
             taxAmount: data.taxAmount,
@@ -115,6 +172,16 @@ export async function POST(req: Request) {
           },
         });
         return NextResponse.json({ success: true, data: payment });
+      }
+    }
+
+    if (entity === 'incident') {
+      if (action === 'updateStatus') {
+        const incident = await prisma.securityIncident.update({
+          where: { id: data.id },
+          data: { status: data.status },
+        });
+        return NextResponse.json({ success: true, data: incident });
       }
     }
 

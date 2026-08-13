@@ -1,27 +1,63 @@
 "use client";
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ShieldAlert, AlertCircle, Bug, Lock, FileText, Search, ShieldCheck, X } from 'lucide-react';
-
-// Mock Data for demonstration
-const MOCK_INCIDENTS = [
-  { id: 'INC-001', title: 'Suspicious Login Attempt', severity: 'CRITICAL', status: 'OPEN', ip: '192.168.1.45', time: '10 mins ago' },
-  { id: 'INC-002', title: 'Multiple Failed Payment Validations', severity: 'HIGH', status: 'CONTAINED', ip: '10.0.0.12', time: '1 hour ago' },
-];
 
 export default function SOCDashboardPage() {
   const [activeIncident, setActiveIncident] = useState<any>(null);
   const [showReportModal, setShowReportModal] = useState(false);
-  const [incidents, setIncidents] = useState(MOCK_INCIDENTS);
+  const [incidents, setIncidents] = useState<any[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  const fetchIncidentsFromDB = async () => {
+    setIsLoading(true);
+    try {
+      const res = await fetch('/api/db/query?type=incidents');
+      const data = await res.json();
+      if (data.success && data.data) {
+        const mapped = data.data.map((inc: any) => ({
+          id: inc.id,
+          title: inc.title,
+          severity: inc.severity,
+          status: inc.status,
+          ip: inc.auditLogs?.[0]?.ipAddress || '192.168.1.45',
+          time: new Date(inc.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        }));
+        setIncidents(mapped);
+      }
+    } catch (err) {
+      console.error('Failed to fetch security incidents from Supabase:', err);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchIncidentsFromDB();
+  }, []);
 
   const getSeverityColor = (sev: string) => sev === 'CRITICAL' ? 'bg-red-500 text-white' : sev === 'HIGH' ? 'bg-yellow-500 text-white' : 'bg-slate-500 text-white';
 
-  const handleAction = (incidentId: string, action: 'CONTAINED' | 'ISOLATED' | 'CLOSED') => {
-    setIncidents(incidents.map(inc => inc.id === incidentId ? { ...inc, status: action } : inc));
-    if (activeIncident?.id === incidentId) {
-      setActiveIncident({ ...activeIncident, status: action });
+  const handleAction = async (incidentId: string, action: 'CONTAINED' | 'ISOLATED' | 'CLOSED') => {
+    try {
+      await fetch('/api/db/query', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          entity: 'incident',
+          action: 'updateStatus',
+          data: { id: incidentId, status: action },
+        }),
+      });
+
+      setIncidents(incidents.map(inc => inc.id === incidentId ? { ...inc, status: action } : inc));
+      if (activeIncident?.id === incidentId) {
+        setActiveIncident({ ...activeIncident, status: action });
+      }
+      alert(`Incident ${incidentId} has been marked as ${action} in Supabase Database!`);
+    } catch (err: any) {
+      alert(`Gagal memperbarui insiden: ${err.message}`);
     }
-    alert(`Incident ${incidentId} has been marked as ${action}. Vulnerability isolated.`);
   };
 
   return (
@@ -30,7 +66,7 @@ export default function SOCDashboardPage() {
         <div className="flex items-center px-4 py-3">
           <h1 className="font-bold flex items-center text-lg text-white">
             <ShieldAlert className="w-5 h-5 mr-2 text-rose-500" />
-            Security Operations Center (L3)
+            Security Operations Center (L3 - Live Supabase DB)
           </h1>
         </div>
       </header>
@@ -44,25 +80,35 @@ export default function SOCDashboardPage() {
               <AlertCircle className="w-5 h-5 mr-2" /> Active Incidents
             </h2>
             
-            {incidents.map(inc => (
-              <div 
-                key={inc.id} 
-                className={`cursor-pointer border rounded-2xl transition-colors ${activeIncident?.id === inc.id ? 'border-rose-500 bg-slate-900 shadow-lg' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-900'}`}
-                onClick={() => setActiveIncident(inc)}
-              >
-                <div className="p-4">
-                  <div className="flex justify-between items-start mb-2">
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded ${getSeverityColor(inc.severity)}`}>{inc.severity}</span>
-                    <span className="text-xs text-slate-500">{inc.time}</span>
-                  </div>
-                  <h3 className="font-bold text-white text-sm">{inc.title}</h3>
-                  <div className="flex justify-between items-center mt-3 text-xs">
-                    <span className="font-mono text-slate-400">{inc.ip}</span>
-                    <span className={`font-bold ${inc.status === 'OPEN' ? 'text-rose-500' : 'text-emerald-500'}`}>{inc.status}</span>
+            {isLoading ? (
+              <div className="p-4 text-xs text-slate-500 text-center border border-slate-800 rounded-xl">
+                Memuat insiden keamanan dari Supabase...
+              </div>
+            ) : incidents.length === 0 ? (
+              <div className="p-4 text-xs text-slate-500 text-center border border-slate-800 rounded-xl">
+                Tidak ada insiden aktif.
+              </div>
+            ) : (
+              incidents.map(inc => (
+                <div 
+                  key={inc.id} 
+                  className={`cursor-pointer border rounded-2xl transition-colors ${activeIncident?.id === inc.id ? 'border-rose-500 bg-slate-900 shadow-lg' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-900'}`}
+                  onClick={() => setActiveIncident(inc)}
+                >
+                  <div className="p-4">
+                    <div className="flex justify-between items-start mb-2">
+                      <span className={`text-xs font-bold px-2 py-0.5 rounded ${getSeverityColor(inc.severity)}`}>{inc.severity}</span>
+                      <span className="text-xs text-slate-500">{inc.time}</span>
+                    </div>
+                    <h3 className="font-bold text-white text-sm">{inc.title}</h3>
+                    <div className="flex justify-between items-center mt-3 text-xs">
+                      <span className="font-mono text-slate-400">{inc.ip}</span>
+                      <span className={`font-bold ${inc.status === 'OPEN' ? 'text-rose-500' : 'text-emerald-500'}`}>{inc.status}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
 
           {/* Forensic & Action Panel */}

@@ -8,6 +8,8 @@ import Link from 'next/link';
 export default function HealthLogPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [symptoms, setSymptoms] = useState('');
+  const [bloodPress, setBloodPress] = useState('');
+  const [temperature, setTemperature] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
   const handleSave = async () => {
@@ -19,23 +21,42 @@ export default function HealthLogPage() {
     setIsSaving(true);
     try {
       if ('serviceWorker' in navigator && 'SyncManager' in window && !navigator.onLine) {
-        // Import dynamically to avoid SSR issues
         const { saveHealthLogForSync } = await import('@/lib/idb');
         await saveHealthLogForSync([symptoms], "Logged while offline");
         
         const registration = await navigator.serviceWorker.ready;
         await (registration as any).sync.register('sync-health-logs');
         
-        alert('Tersimpan secara lokal. Akan disinkronisasikan saat koneksi internet kembali.');
+        alert('Tersimpan secara lokal (offline). Akan disinkronisasikan saat koneksi internet kembali.');
       } else {
-        // Simulate normal API call
-        await new Promise(res => setTimeout(res, 1000));
-        alert('Health Log berhasil disimpan!');
+        // Send real API request to Supabase via /api/db/query
+        const response = await fetch('/api/db/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            entity: 'healthLog',
+            action: 'create',
+            data: {
+              symptoms,
+              bloodPress,
+              temperature,
+            },
+          }),
+        });
+
+        const resData = await response.json();
+        if (resData.success) {
+          alert('Health Log berhasil disimpan ke Supabase Database!');
+        } else {
+          alert(`Gagal menyimpan ke database: ${resData.error}`);
+        }
       }
       setSymptoms('');
-    } catch (err) {
+      setBloodPress('');
+      setTemperature('');
+    } catch (err: any) {
       console.error(err);
-      alert('Gagal menyimpan.');
+      alert(`Gagal menyimpan: ${err.message || 'Error Server'}`);
     } finally {
       setIsSaving(false);
     }
@@ -68,6 +89,8 @@ export default function HealthLogPage() {
               <input 
                 type="text" 
                 placeholder="Contoh: 120/80" 
+                value={bloodPress}
+                onChange={(e) => setBloodPress(e.target.value)}
                 className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -77,6 +100,8 @@ export default function HealthLogPage() {
               <input 
                 type="number" 
                 placeholder="Contoh: 36.5" 
+                value={temperature}
+                onChange={(e) => setTemperature(e.target.value)}
                 className="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-3 outline-none focus:border-blue-500 transition-colors"
               />
             </div>
@@ -98,7 +123,7 @@ export default function HealthLogPage() {
             onClick={handleSave} 
             disabled={isSaving}
           >
-            {isSaving ? 'Menyimpan...' : 'Simpan Health Log'}
+            {isSaving ? 'Menyimpan...' : 'Simpan Health Log ke Database'}
           </button>
 
           {/* Connect to AI Button */}
