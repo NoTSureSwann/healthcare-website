@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { QrCode, MapPin, CheckCircle, XCircle } from 'lucide-react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
 
 interface LocationData {
   latitude: number | null;
@@ -52,23 +51,29 @@ export default function AdminPaymentPage() {
 
   const invoiceCalc = calculateTotal();
 
-  const startScanner = () => {
+  const startScanner = async () => {
     setIsScanning(true);
     setScanResult(null);
     setPaymentStatus('PENDING');
     
-    // Slight delay to allow DOM to render the div
-    setTimeout(() => {
-      const scanner = new Html5QrcodeScanner("reader", { qrbox: { width: 250, height: 250 }, fps: 10 }, false);
-      scanner.render((decodedText) => {
-        setScanResult(decodedText);
-        scanner.clear();
-        setIsScanning(false);
-        getLocation();
-      }, (error) => {
-        // scan error handling
-      });
-    }, 100);
+    try {
+      const { Html5QrcodeScanner } = await import('html5-qrcode');
+      // Slight delay to allow DOM to render the div
+      setTimeout(() => {
+        const scanner = new Html5QrcodeScanner("reader", { qrbox: { width: 250, height: 250 }, fps: 10 }, false);
+        scanner.render((decodedText) => {
+          setScanResult(decodedText);
+          scanner.clear();
+          setIsScanning(false);
+          getLocation();
+        }, (error) => {
+          // scan error handling
+        });
+      }, 100);
+    } catch (err) {
+      console.error("Failed to dynamically import html5-qrcode:", err);
+      setIsScanning(false);
+    }
   };
 
   const getLocation = () => {

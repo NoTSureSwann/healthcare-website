@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { BriefcaseMedical, User, LogOut, Clock, QrCode } from 'lucide-react';
-import { Html5QrcodeScanner } from 'html5-qrcode';
 import Link from 'next/link';
 
 export default function PatientDashboardPage() {
@@ -69,27 +68,33 @@ export default function PatientDashboardPage() {
     return () => clearInterval(interval);
   }, [queueNumber, currentServing]);
 
-  const startScanner = () => {
+  const startScanner = async () => {
     setIsScanning(true);
     setScanResult(null);
     setPaymentStatus('UNPAID');
     
-    setTimeout(() => {
-      const scanner = new Html5QrcodeScanner("reader", { qrbox: { width: 250, height: 250 }, fps: 10 }, false);
-      scanner.render((decodedText) => {
-        setScanResult(decodedText);
-        scanner.clear();
-        setIsScanning(false);
-        setPaymentStatus('PROCESSING');
-        
-        // Mock payment processing delay
-        setTimeout(() => {
-          setPaymentStatus('PAID');
-        }, 2000);
-      }, (error) => {
-        // scan error handling
-      });
-    }, 100);
+    try {
+      const { Html5QrcodeScanner } = await import('html5-qrcode');
+      setTimeout(() => {
+        const scanner = new Html5QrcodeScanner("reader", { qrbox: { width: 250, height: 250 }, fps: 10 }, false);
+        scanner.render((decodedText) => {
+          setScanResult(decodedText);
+          scanner.clear();
+          setIsScanning(false);
+          setPaymentStatus('PROCESSING');
+          
+          // Mock payment processing delay
+          setTimeout(() => {
+            setPaymentStatus('PAID');
+          }, 2000);
+        }, (error) => {
+          // scan error handling
+        });
+      }, 100);
+    } catch (err) {
+      console.error("Failed to dynamically import html5-qrcode:", err);
+      setIsScanning(false);
+    }
   };
 
   return (

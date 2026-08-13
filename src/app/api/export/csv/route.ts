@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 import { stringify } from 'csv-stringify/sync';
+import { getFormattedDateTime } from '@/lib/timezone';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -28,7 +29,6 @@ export async function GET(request: Request) {
     ];
 
     const tz = searchParams.get('timezone') || 'Asia/Jakarta';
-    const { getFormattedDateTime } = require('@/lib/timezone');
 
     // Format data for CSV
     const csvData = dataToExport.map((log: any) => ({

@@ -2,6 +2,7 @@ import { streamText, tool } from 'ai';
 import { mistral } from '@ai-sdk/mistral';
 import { z } from 'zod';
 import { medicalKG } from '@/lib/knowledgeGraph';
+import { getFormattedDateTime } from '@/lib/timezone';
 
 // We allow edge runtime for Vercel
 export const runtime = 'edge';
@@ -10,7 +11,6 @@ export async function POST(req: Request) {
   const { messages, timezone } = await req.json();
   const tz = timezone || 'Asia/Jakarta'; // Default to UTC+7
   
-  const { getFormattedDateTime } = require('@/lib/timezone');
   const currentFormattedTime = getFormattedDateTime(new Date(), tz);
 
   const result = await streamText({
