@@ -1,0 +1,225 @@
+name: CI — Zavora Life
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  GO_VERSION: '1.25'
+  NODE_VERSION: '20'
+
+jobs:
+  # ========================
+  # Backend: Go
+  # ========================
+  backend-lint:
+    name: Backend Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Go vet
+        working-directory: backend
+        run: go vet ./...
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          working-directory: backend
+          version: latest
+
+  backend-test:
+    name: Backend Test
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_secret
+          MYSQL_DATABASE: zavora_life_test
+          MYSQL_USER: zavora
+          MYSQL_PASSWORD: zavora_secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u zavora -pzavora_secret"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd="redis-cli ping"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Run migrations
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_PORT: 3306
+          DB_NAME: zavora_life_test
+          DB_USER: zavora
+          DB_PASSWORD: zavora_secret
+        run: go run ./cmd/migrate/main.go -direction up
+
+      - name: Run tests
+        working-directory: backend
+        env:
+          APP_ENV: test
+          DB_HOST: localhost
+          DB_PORT: 3306
+          DB_NAME: zavora_life_test
+          DB_USER: zavora
+          DB_PASSWORD: zavora_secret
+          REDIS_HOST: localhost
+          REDIS_PORT: 6379
+          JWT_SECRET: test-jwt-secret-key-for-ci
+        run: go test ./... -v -cover -count=1 -coverprofile=coverage.out
+
+      - name: Upload coverage
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend/coverage.out
+
+  backend-build:
+    name: Backend Build
+    runs-on: ubuntu-latest
+    needs: [backend-lint, backend-test]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Build gateway
+        working-directory: backend
+        run: go build -o bin/gateway ./cmd/gateway/
+
+      - name: Build migrate
+        working-directory: backend
+        run: go build -o bin/migrate ./cmd/migrate/
+
+  # ========================
+  # Frontend: Next.js
+  # ========================
+  frontend-lint:
+    name: Frontend Lint
+    runs-on: ubuntu-latest
+    if: hashFiles('frontend/package.json') != ''
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+
+  frontend-build:
+    name: Frontend Build
+    runs-on: ubuntu-latest
+    if: hashFiles('frontend/package.json') != ''
+    needs: [frontend-lint]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+  # ========================
+  # Migration Check
+  # ========================
+  migration-check:
+    name: Migration Up/Down Check
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root_secret
+          MYSQL_DATABASE: zavora_life_migration
+          MYSQL_USER: zavora
+          MYSQL_PASSWORD: zavora_secret
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -u zavora -pzavora_secret"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+
+      - name: Run migrations UP
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_NAME: zavora_life_migration
+          DB_USER: zavora
+          DB_PASSWORD: zavora_secret
+        run: go run ./cmd/migrate/main.go -direction up
+
+      - name: Run migrations DOWN
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_NAME: zavora_life_migration
+          DB_USER: zavora
+          DB_PASSWORD: zavora_secret
+        run: go run ./cmd/migrate/main.go -direction down
+
+      - name: Run migrations UP again (idempotency check)
+        working-directory: backend
+        env:
+          DB_HOST: localhost
+          DB_NAME: zavora_life_migration
+          DB_USER: zavora
+          DB_PASSWORD: zavora_secret
+        run: go run ./cmd/migrate/main.go -direction up

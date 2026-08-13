@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Patient {
+  id        String   @id @default(uuid())
+  name      String
+  nik       String   @unique
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  bookings  Booking[]
+  healthLogs HealthLog[]
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  patientId String
+  patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  doctor    String
+  specialty String
+  dateTime  DateTime
+  status    String   @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model HealthLog {
+  id          String   @id @default(uuid())
+  patientId   String
+  patient     Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  symptoms    String
+  temperature Float?
+  bloodPress  String?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Article {
+  id        String   @id @default(uuid())
+  title     String
+  content   String
+  category  String
+  createdAt DateTime @default(now())
+}
+
+model Medication {
+  id          String   @id @default(uuid())
+  name        String
+  disease     String
+  priceIDR    Float
+  priceUSD    Float
+  createdAt   DateTime @default(now())
+}
+
+model ConsultationFee {
+  id          String   @id @default(uuid())
+  specialty   String
+  priceIDR    Float
+  priceUSD    Float
+  createdAt   DateTime @default(now())
+}
+
+model Payment {
+  id            String   @id @default(uuid())
+  bookingId     String   // Relation to Booking, omitting full foreign key for simplicity
+  currency      String   @default("IDR") // IDR or USD
+  subtotal      Float
+  taxAmount     Float    // 11% PPN IDR or custom USD tax
+  total         Float
+  status        String   @default("PENDING") // PENDING, VALIDATED, FAILED
+  geoLat        Float?   // Admin geolocation latitude
+  geoLng        Float?   // Admin geolocation longitude
+  validatedBy   String?  // Admin ID
+  validatedAt   DateTime?
+  createdAt     DateTime @default(now())
+}
+
+model ActivityLog {
+  id          String   @id @default(uuid())
+  userId      String?
+  action      String   // e.g., "CHAT_PROMPT", "DIAGNOSIS_SET"
+  details     String?  // JSON string or long text
+  specialty   String?  // For CSV filtering by doctor specialty
+  createdAt   DateTime @default(now())
+}
+
+model SecurityIncident {
+  id              String   @id @default(uuid())
+  title           String
+  severity        String   // LOW, MEDIUM, HIGH, CRITICAL
+  status          String   @default("OPEN") // OPEN, CONTAINED, ISOLATED, CLOSED
+  rootCause       String?
+  lessonLearned   String?
+  remediation     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  auditLogs       AuditLog[]
+}
+
+model AuditLog {
+  id          String   @id @default(uuid())
+  incidentId  String?
+  incident    SecurityIncident? @relation(fields: [incidentId], references: [id])
+  ipAddress   String?
+  userAgent   String?
+  payload     String?
+  action      String
+  timestamp   DateTime @default(now())
+}
