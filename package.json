@@ -21,6 +21,7 @@
     "@radix-ui/react-slot": "^1.3.3",
     "@radix-ui/react-tabs": "^1.1.21",
     "@radix-ui/react-tooltip": "^1.2.16",
+    "@vercel/analytics": "^2.0.1",
     "ai": "^7.0.64",
     "clsx": "^2.1.1",
     "csv-stringify": "^6.8.3",

@@ -4,6 +4,7 @@ import "./globals.css";
 import ChatbotWidget from "@/components/chatbot/ChatbotWidget";
 import ClientWrapper from "@/components/ClientWrapper";
 import PwaInstallPrompt from "@/components/PwaInstallPrompt";
+import { Analytics } from '@vercel/analytics/next';
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -64,6 +65,7 @@ export default function RootLayout({
         
         <PwaInstallPrompt />
         <ChatbotWidget />
+        <Analytics />
 
         {/* Service Worker Registration */}
         <script
